@@ -1,5 +1,5 @@
 [
-  {"id":"a1","room":"morning","text":"朝（あさ）起（お）きたら、歯（は）をみがく","who":"all","by":"","hard":false},
+  {"id":"a1","room":"morning","text":"朝（あさ）起（お）きたら、歯（は）をみがく","who":"all","by":"mama","hard":false},
   {"id":"t1","room":"toilet","text":"トイレの後（あと）は、便座（べんざ）のうらと便器（べんき）のよごれをとる","who":"adult","by":"","hard":true},
   {"id":"s2","room":"toilet","text":"トイレットペーパーがなくなったら、新（あたら）しいのをつける","who":"all","by":"","hard":false},
   {"id":"b1","room":"bath","text":"最後（さいご）の人（ひと）は、お風呂場（ふろば）と浴槽（よくそう）の髪（かみ）の毛（け）などを流（なが）す","who":"adult","by":"","hard":false},

@@ -2,6 +2,8 @@
 <html lang="ja"><head><meta charset="utf-8">
 <title>わが家のルール</title>
 <meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-title" content="わが家のルール">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F5F5F5,#141414);--surface:light-dark(#FFFFFF,#1F1F1F);--text:light-dark(#1F1F1F,#F0F0F0);--text-sub:light-dark(#595959,#B3B3B3);--primary:light-dark(#0958D9,#69A8FF);--on-primary:light-dark(#FFFFFF,#141414);--warning:light-dark(#874D00,#FFC53D);--warnbg:light-dark(#FFF1CC,#3A2E12);--error:light-dark(#CF1322,#FF7875);--border:light-dark(#D9D9D9,#424242);--border-input:light-dark(#808080,#7A7A7A);--a:#F2795C;--b:#6FB6E8;--c:#FFD23F}
@@ -46,7 +48,8 @@ li{border-bottom:1px solid var(--border);padding:0}
 .pan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px 0 16px}
 .pan button{padding:8px 4px}.pan [aria-pressed=true]{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:600}
 .pan p,.by{grid-column:1/-1}.by{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.d{color:var(--error);border-color:var(--error)}
-#sug{margin-top:32px}.sg{padding:12px 0}.sg div{display:flex;gap:12px;margin-top:8px}.sg div button{flex:1}
+#keybtn{display:block;width:100%;margin-top:32px}#state{display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:608px;margin:0 auto 8px;font-size:13px}#state.bad{color:var(--error);font-weight:600}
+#key input{width:100%;border:1px solid var(--border-input);border-radius:12px;background:var(--surface);padding:12px;min-height:48px;font-size:17px}
 .ic{display:flex;align-items:center;gap:12px}.ic svg{flex:none;width:48px;height:36px}
 .e{margin-top:8px;color:var(--text-sub)}#note{margin-top:8px}#note:empty{display:none}
 </style>
@@ -56,12 +59,12 @@ li{border-bottom:1px solid var(--border);padding:0}
 <div id="prac" hidden></div>
 <nav aria-label="場面へ移動"><button id="roof" data-r="promise"></button><div id="house"></div></nav>
 <div id="list"></div>
-<section id="sug"><h2>追加しませんか？</h2><p class="e">「入れる」を押すと、わが家のルールになります。</p><ul id="slist"></ul></section>
+<button id="keybtn">編集の設定</button>
 </main>
 <style>
 #bar{position:fixed;inset:auto 0 0;background:var(--surface);border-top:1px solid var(--border);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-#bar button{display:block;width:100%;max-width:608px;margin:auto}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:608px;margin:auto;background:var(--text);color:var(--bg);border-radius:12px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#bar #add{display:block;width:100%;max-width:608px;margin:auto}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(112px + env(safe-area-inset-bottom));max-width:608px;margin:auto;background:var(--text);color:var(--bg);border-radius:12px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 #toast button{background:none;border-color:currentColor;flex:none}
 dialog{border:0;border-radius:12px;background:var(--surface);color:var(--text);width:min(92vw,480px);padding:24px 16px}
 dialog::backdrop{background:#0008}
@@ -70,7 +73,7 @@ textarea,select{width:100%;border:1px solid var(--border-input);border-radius:12
 label.ck{display:flex;gap:12px;align-items:center;min-height:48px}.ck input{width:24px;height:24px;accent-color:var(--primary)}
 .r{display:flex;gap:12px}.r button{flex:1}#err{color:var(--error)}
 </style>
-<div id="bar"><button id="add" class="p" disabled>ルールを追加する</button></div>
+<div id="bar" hidden><div id="state" role="status" hidden><span id="stxt"></span><button id="retry" hidden>もう一度保存</button></div><button id="add" class="p">ルールを追加する</button></div>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">元に戻す</button></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="frm">
 <h2 id="dt"></h2>
@@ -81,6 +84,17 @@ label.ck{display:flex;gap:12px;align-items:center;min-height:48px}.ck input{widt
 <label class="ck" for="fhard"><input type="checkbox" id="fhard">苦手なので「練習中」にする</label>
 <p id="err" role="alert" hidden></p>
 <div class="r"><button type="button" id="cancel">やめる</button><button class="p" id="save">保存する</button></div>
+</form></dialog>
+<dialog id="key" aria-labelledby="kt"><form id="kfrm">
+<h2 id="kt">編集の設定</h2>
+<p id="khave" hidden>このスマホには鍵が入っていて、編集できます。</p>
+<div id="kin" style="display:grid;gap:16px"><p>GitHubで作った鍵を入れると、このスマホでルールを直せます。鍵はこのスマホの中だけに保存します。</p>
+<input type="text" name="username" autocomplete="username" value="house-rules" hidden>
+<label for="ktok">鍵<input type="password" id="ktok" name="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_ で始まる文字"></label></div>
+<label for="kby" style="display:grid">このスマホを使う人<select id="kby"><option value="">決めない</option><option value="mama">ママ</option><option value="papa">パパ</option></select><small>ルールを追加するとき、「作った人」に最初から入ります。</small></label>
+<p id="kerr" role="alert" style="color:var(--error)" hidden></p>
+<div class="r"><button type="button" id="kcancel">閉じる</button><button class="p" id="ksave">保存する</button></div>
+<button type="button" id="kdel" class="d" hidden>このスマホから鍵を消す</button>
 </form></dialog>
 <script>
 {
@@ -98,65 +112,89 @@ const rooms=[
 ['trash','ごみ・はな',svg(`<path ${W} d="M26 14l3-11 6 5 5-4 1 10z"/><path ${B} d="M18 16h28l-4 28H22z"/><path d="M14 16h36M28 23l1 14M36 23l-1 14"/>`)],
 ['door','玄関（げんかん）',svg(`<path ${A} d="M22 4h24v38H22z"/><circle cx="41" cy="24" r="2" ${C}/><path ${W} d="M4 36h5l5 4v4H4zM52 36h5l5 4v4H52z"/><path d="M18 44h32"/>`)],
 ['promise','みんなの約束（やくそく）',svg(`<path ${W} d="M8 6h48v28H34l-10 9v-9H8z"/><path ${A} d="M32 28c-7-5-10-8-10-12a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 12z"/>`)]];
-const base=[
-['a1','morning','朝（あさ）起（お）きたら、歯（は）をみがく'],
-['t1','toilet','トイレの後（あと）は、便座（べんざ）のうらと便器（べんき）のよごれをとる'],
-['b1','bath','最後（さいご）の人（ひと）は、お風呂場（ふろば）と浴槽（よくそう）の髪（かみ）の毛（け）などを流（なが）す'],
-['b2','bath','最後（さいご）の人（ひと）は、いすを立（た）てかけて乾（かわ）かす'],
-['b3','bath','最後（さいご）の人（ひと）は、換気扇（かんきせん）を回（まわ）す'],
-['w1','wash','洗面所（せんめんじょ）を使（つか）い終（お）わったら、きれいにする'],
-['w2','wash','ぬれたタオルは、そのままにしない'],
-['w3','wash','ランニングの下着（したぎ）は、毎日（まいにち）洗濯（せんたく）に出（だ）す'],
-['w4','wash','スウェットは、1週間（いっしゅうかん）に1回（いっかい）は洗濯（せんたく）に出（だ）す'],
-['w5','wash','ポケットにティッシュを入（い）れたままにしない'],
-['r1','room','電気（でんき）は、使（つか）わないときに消（け）す'],
-['r2','room','とびらを開（あ）けたら、閉（し）める'],
-['r3','room','使（つか）ったものは、元（もと）の場所（ばしょ）にもどす'],
-['r4','room','開（あ）けたキャップは、閉（し）める'],
-['r5','room','こぼしたら、すぐふく'],
-['r6','room','クリームが落（お）ちたら、すぐふく'],
-['g1','trash','ごみや物（もの）を落（お）としたら、すぐ拾（ひろ）う'],
-['g2','trash','鼻（はな）をかんだティッシュは、すぐ捨（す）てる'],
-['g3','trash','鼻（はな）くそは、ティッシュでとって捨（す）てる'],
-['g4','trash','たんは、ティッシュに出（だ）して捨（す）てる'],
-['g5','trash','ごみ袋（ぶくろ）を捨（す）てたら、新（あたら）しい袋（ふくろ）をつける'],
-['d1','door','玄関（げんかん）のドアを閉（し）める'],
-['d2','door','くつは、きれいにそろえてもどす',1],
-['p1','promise','ルールをやぶったら、「ごめんなさい」とあやまる'],
-['s1','door','家（いえ）に帰（かえ）ったら、すぐ手（て）を洗（あら）う',0,1],
-['s2','toilet','トイレットペーパーがなくなったら、新（あたら）しいのをつける',0,1],
-['s5','promise','注意（ちゅうい）するときは、やさしい言葉（ことば）で言（い）う',0,1],
-['s6','promise','ルールを守（まも）ってくれたら、「ありがとう」と言（い）う',0,1]
-].map(([id,room,text,hard,sug],n)=>({who:'t1 b1 b2 b3 w3 w4 g5'.split(' ').includes(id)?'adult':'all',id,room,text,hard:!!hard,sug:!!sug,del:false,at:n}));
-let over={},sel=null,db=null,eid=null,undo=null,tm=0;
-// ログインなしの人に見せる、保存済みルールの写し
-const SNAP={"nmy74uk58jnjb": {"at": 1798453617020, "room": "promise", "text": "ルールにないものや練習中のもので、出来なくても怒らない", "who": "adult", "hard": false, "sug": false}, "s1": {"at": 24, "room": "door", "text": "家（いえ）に帰（かえ）ったら、すぐ手（て）を洗（あら）う", "who": "all", "hard": false, "sug": false}, "s2": {"at": 25, "room": "toilet", "text": "トイレットペーパーがなくなったら、新（あたら）しいのをつける", "who": "all", "hard": false, "sug": false}, "s5": {"at": 28, "room": "promise", "text": "注意（ちゅうい）するときは、やさしい言葉（ことば）で言（い）う", "who": "adult", "hard": false, "sug": false}, "s6": {"at": 29, "room": "promise", "text": "ルールを守（まも）ってくれたら、「ありがとう」と言（い）う", "who": "adult", "hard": false, "sug": false}, "t1": {"at": 1, "room": "toilet", "text": "トイレの後（あと）は、便座（べんざ）のうらと便器（べんき）のよごれをとる", "who": "adult", "hard": true, "sug": false}, "w1": {"at": 5, "room": "wash", "text": "洗面所（せんめんじょ）を使（つか）い終（お）わったら、きれいにする", "who": "all", "hard": true, "sug": false}, "w2": {"at": 6, "room": "wash", "text": "ぬれたタオルは、そのままにしない", "who": "adult", "hard": false, "sug": false}};
+// rules.json がまだないときに使う、最初のルール
+const FIRST=[
+{"id": "a1", "room": "morning", "text": "朝（あさ）起（お）きたら、歯（は）をみがく", "who": "all", "by": "", "hard": false},
+{"id": "t1", "room": "toilet", "text": "トイレの後（あと）は、便座（べんざ）のうらと便器（べんき）のよごれをとる", "who": "adult", "by": "", "hard": true},
+{"id": "s2", "room": "toilet", "text": "トイレットペーパーがなくなったら、新（あたら）しいのをつける", "who": "all", "by": "", "hard": false},
+{"id": "b1", "room": "bath", "text": "最後（さいご）の人（ひと）は、お風呂場（ふろば）と浴槽（よくそう）の髪（かみ）の毛（け）などを流（なが）す", "who": "adult", "by": "", "hard": false},
+{"id": "b2", "room": "bath", "text": "最後（さいご）の人（ひと）は、いすを立（た）てかけて乾（かわ）かす", "who": "adult", "by": "", "hard": false},
+{"id": "b3", "room": "bath", "text": "最後（さいご）の人（ひと）は、換気扇（かんきせん）を回（まわ）す", "who": "adult", "by": "", "hard": false},
+{"id": "w1", "room": "wash", "text": "洗面所（せんめんじょ）を使（つか）い終（お）わったら、きれいにする", "who": "all", "by": "", "hard": true},
+{"id": "w2", "room": "wash", "text": "ぬれたタオルは、そのままにしない", "who": "adult", "by": "", "hard": false},
+{"id": "w3", "room": "wash", "text": "ランニングの下着（したぎ）は、毎日（まいにち）洗濯（せんたく）に出（だ）す", "who": "adult", "by": "", "hard": false},
+{"id": "w4", "room": "wash", "text": "スウェットは、1週間（いっしゅうかん）に1回（いっかい）は洗濯（せんたく）に出（だ）す", "who": "adult", "by": "", "hard": false},
+{"id": "w5", "room": "wash", "text": "ポケットにティッシュを入（い）れたままにしない", "who": "all", "by": "", "hard": false},
+{"id": "r1", "room": "room", "text": "電気（でんき）は、使（つか）わないときに消（け）す", "who": "all", "by": "", "hard": false},
+{"id": "r2", "room": "room", "text": "とびらを開（あ）けたら、閉（し）める", "who": "all", "by": "", "hard": false},
+{"id": "r3", "room": "room", "text": "使（つか）ったものは、元（もと）の場所（ばしょ）にもどす", "who": "all", "by": "", "hard": false},
+{"id": "r4", "room": "room", "text": "開（あ）けたキャップは、閉（し）める", "who": "all", "by": "", "hard": false},
+{"id": "r5", "room": "room", "text": "こぼしたら、すぐふく", "who": "all", "by": "", "hard": false},
+{"id": "r6", "room": "room", "text": "クリームが落（お）ちたら、すぐふく", "who": "all", "by": "", "hard": false},
+{"id": "g1", "room": "trash", "text": "ごみや物（もの）を落（お）としたら、すぐ拾（ひろ）う", "who": "all", "by": "", "hard": false},
+{"id": "g2", "room": "trash", "text": "鼻（はな）をかんだティッシュは、すぐ捨（す）てる", "who": "all", "by": "", "hard": false},
+{"id": "g3", "room": "trash", "text": "鼻（はな）くそは、ティッシュでとって捨（す）てる", "who": "all", "by": "", "hard": false},
+{"id": "g4", "room": "trash", "text": "たんは、ティッシュに出（だ）して捨（す）てる", "who": "all", "by": "", "hard": false},
+{"id": "g5", "room": "trash", "text": "ごみ袋（ぶくろ）を捨（す）てたら、新（あたら）しい袋（ふくろ）をつける", "who": "adult", "by": "", "hard": false},
+{"id": "d1", "room": "door", "text": "玄関（げんかん）のドアを閉（し）める", "who": "all", "by": "", "hard": false},
+{"id": "d2", "room": "door", "text": "くつは、きれいにそろえてもどす", "who": "all", "by": "", "hard": true},
+{"id": "s1", "room": "door", "text": "家（いえ）に帰（かえ）ったら、すぐ手（て）を洗（あら）う", "who": "all", "by": "", "hard": false},
+{"id": "p1", "room": "promise", "text": "ルールをやぶったら、「ごめんなさい」とあやまる", "who": "all", "by": "", "hard": false},
+{"id": "s5", "room": "promise", "text": "注意（ちゅうい）するときは、やさしい言葉（ことば）で言（い）う", "who": "adult", "by": "", "hard": false},
+{"id": "s6", "room": "promise", "text": "ルールを守（まも）ってくれたら、「ありがとう」と言（い）う", "who": "adult", "by": "", "hard": false},
+{"id": "nmy74uk58jnjb", "room": "promise", "text": "ルールにないものや練習中のもので、出来なくても怒らない", "who": "adult", "by": "", "hard": false}
+];
+let rules=[],sel=null,edit=false,eid=null,undo=null,tm=0;
 const bys={mama:'ママ',papa:'パパ'};
 const whos={adult:'大人',child:'子ども',all:'みんな'};
-const items=()=>{const m=new Map(base.map(x=>[x.id,x]));for(const k in over)m.set(k,{...m.get(k),...over[k],id:k});return[...m.values()].filter(x=>!x.del&&x.text).sort((a,b)=>(a.at||0)-(b.at||0))};
+const known=o=>Object.prototype.hasOwnProperty.bind(o);
+const clean=a=>{if(!Array.isArray(a))throw new Error('format');const seen=new Set();return a.filter(x=>x&&typeof x.id==='string'&&typeof x.text==='string'&&x.text.trim()&&!seen.has(x.id)&&seen.add(x.id)).map((x,n)=>({id:x.id,room:rooms.some(r=>r[0]===x.room)?x.room:'room',text:x.text,who:known(whos)(x.who)?x.who:'all',by:known(bys)(x.by)?x.by:'',hard:x.hard===true,at:n}))};
+const sorted=a=>[...a].sort((p,q)=>rooms.findIndex(r=>r[0]===p.room)-rooms.findIndex(r=>r[0]===q.room)||p.at-q.at);
+const items=()=>sorted(rules);
+// 変更1つを一覧に当てる。x に del があれば消す
+function apply(list,x){const i=list.findIndex(y=>y.id===x.id);if(x.del)return i<0?list:list.filter(y=>y.id!==x.id);
+ const y={id:x.id,room:x.room,text:x.text,who:x.who,by:x.by,hard:x.hard,at:x.at};if(i<0)return[...list,y];
+ y.at=list[i].room===x.room?list[i].at:1e15;return list.map((z,k)=>k===i?y:z)}
+const toFile=a=>'[\n'+sorted(a).map(({id,room,text,who,by,hard})=>'  '+JSON.stringify({id,room,text,who,by,hard})).join(',\n')+'\n]\n';
 $('froom').innerHTML=rooms.map(r=>`<option value="${r[0]}">${r[1].replace(/（.*?）/g,'')}</option>`).join('');
 $('house').innerHTML=rooms.slice(0,7).map((r,i)=>`<button data-r="${r[0]}" class="${/wash|trash|door/.test(r[0])?'t':''}">${r[2]}${rb(r[1])}<i></i></button>`).join('');
 $('roof').innerHTML=rb(rooms[7][1])+'<i></i>';
 const btns=[...document.querySelectorAll('[data-r]')];
 const hd=r=>`<h2 class="ic">${r[2]}<span>${rb(r[1])}</span></h2>`;
-const row=(x,n)=>{const o=sel===x.id&&db,id=esc(x.id),w=whos[x.who]?x.who:'all';return`<li><button class="row" data-o="${id}" aria-expanded="${!!o}" ${db?'':'disabled'}><span class="n">${n}</span><span>${rb(x.text)} <span class="tag ${w}">${whos[w]}</span>${x.hard?'<span class="tag hard">練習中</span>':''}${bys[x.by]?`<span class="tag">作：${bys[x.by]}</span>`:''}</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${o?`<div class="pan"><p class="s">だれのルール？</p>${Object.keys(whos).map(k=>`<button data-w="${k}" aria-pressed="${k===w}">${whos[k]}</button>`).join('')}<p class="s">作った人は？</p><div class="by">${Object.keys(bys).map(k=>`<button data-b="${k}" aria-pressed="${k===x.by}">${bys[k]}</button>`).join('')}</div><button data-h="1" aria-pressed="${!!x.hard}">練習中</button><button data-e="${id}">書きなおす</button><button class="d" data-d="1">消す</button></div>`:''}</li>`};
+const row=(x,n)=>{const o=sel===x.id&&edit,id=esc(x.id),w=whos[x.who]?x.who:'all';return`<li><button class="row" data-o="${id}" aria-expanded="${!!o}" ${edit?'':'disabled'}><span class="n">${n}</span><span>${rb(x.text)} <span class="tag ${w}">${whos[w]}</span>${x.hard?'<span class="tag hard">練習中</span>':''}${bys[x.by]?`<span class="tag">作：${bys[x.by]}</span>`:''}</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${o?`<div class="pan"><p class="s">だれのルール？</p>${Object.keys(whos).map(k=>`<button data-w="${k}" aria-pressed="${k===w}">${whos[k]}</button>`).join('')}<p class="s">作った人は？</p><div class="by">${Object.keys(bys).map(k=>`<button data-b="${k}" aria-pressed="${k===x.by}">${bys[k]}</button>`).join('')}</div><button data-h="1" aria-pressed="${!!x.hard}">練習中</button><button data-e="${id}">書きなおす</button><button class="d" data-d="1">消す</button></div>`:''}</li>`};
 function draw(){
- const a=items(),on=a.filter(x=>!x.sug),sg=a.filter(x=>x.sug),h=[];let n=0;
+ const on=items(),h=[];let n=0;
  $('list').innerHTML=rooms.map(r=>{const l=on.filter(x=>x.room===r[0]);
   return`<div class="g" id="g-${r[0]}">${hd(r)}${l.length?`<ul>${l.map(x=>{n++;if(x.hard)h.push(`<div>${rb(x.text)}</div>`);return row(x,n)}).join('')}</ul>`:'<p class="e">まだルールがありません。</p>'}</div>`}).join('');
  btns.forEach(b=>{const l=on.filter(x=>x.room===b.dataset.r);b.querySelector('i').textContent=l.length+'こ'+(l.some(x=>x.hard)?'・練習中':'')});
  $('prac').hidden=!h.length;$('prac').innerHTML=`<b>いま練習中（${h.length}こ）</b>`+h.join('');
- $('sug').hidden=!sg.length||!db;
- $('slist').innerHTML=sg.map(x=>`<li class="sg"><span>${rb(x.text)}</span><div><button data-n="${esc(x.id)}">いらない</button><button data-y="${esc(x.id)}">入れる</button></div></li>`).join('');
+ $('bar').hidden=!edit;$('keybtn').textContent=edit?'編集の設定':'編集する（鍵を入れる）';
 }
 const toast=(m,u)=>{$('tmsg').textContent=m;undo=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)};
-const pick=x=>({text:x.text,room:x.room,who:x.who||'all',by:bys[x.by]?x.by:'',hard:!!x.hard,sug:!!x.sug,del:!!x.del,at:x.at||0});
-async function put(x){const old=over[x.id],v=pick(x);over[x.id]=v;draw();
- try{await db.doc('rules/'+x.id).set(v);return true}
- catch(e){if(old)over[x.id]=old;else delete over[x.id];draw();return false}}
-const FAIL='保存できませんでした。通信を確認して、もう一度押してください。編集には、このページの編集権限が必要です。';
-async function change(x,p,m){const ok=await put({...x,...p});toast(ok?m:FAIL,ok?async()=>{if(!await put(x))toast(FAIL)}:null)}
-function open(id,d){eid=id;const x=items().find(i=>i.id===id)||{text:'',room:'room',who:'all',hard:false},v=d||x;
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}}};
+const API='https://api.github.com/repos/njunichi0820-netizen/house-rules/contents/rules.json',K='house-rules-';
+let token=store.get(K+'key')||'',ops=[],busy=false,timer=0;
+try{ops=JSON.parse(store.get(K+'pending')||'[]');if(!Array.isArray(ops))ops=[]}catch(e){ops=[]}
+const keep=()=>store.set(K+'pending',ops.length?JSON.stringify(ops):null);
+const b64=t=>{let o='';for(const c of new TextEncoder().encode(t))o+=String.fromCharCode(c);return btoa(o)};
+const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(key,body){const res=await fetch(API+(body?'':'?ref=main'),{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+ if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;throw e}return res.json()}
+const push=(key,list,sha,msg)=>gh(key,{message:msg,content:b64(toFile(list)),branch:'main',...(sha?{sha}:{})});
+async function latest(key){try{const f=await gh(key);return{list:clean(JSON.parse(unb64(f.content))),sha:f.sha}}catch(e){if(e.status===404)return{list:clean(FIRST),sha:null};throw e}}
+const why=e=>e.status===401?'鍵が正しくないか、期限が切れています。「編集の設定」で入れなおしてください。':e.status===403||e.status===404?'この鍵では書きこめません。house-rules の Contents が「Read and write」か確認してください。':e.status===409||e.status===422?'ほかの人の保存と重なりました。もう一度保存してください。':e.message==='format'||e instanceof SyntaxError?'rules.json の形がこわれています。直すまで保存できません。':'通信できませんでした。電波のよい所で、もう一度保存してください。';
+const state=(t,bad)=>{$('stxt').textContent=t;$('state').hidden=!t;$('state').classList.toggle('bad',!!bad);$('retry').hidden=!bad;if(bad)$('toast').hidden=true};
+async function flush(){clearTimeout(timer);if(busy||!ops.length||!token)return;busy=true;state('保存しています…');const n=ops.length;
+ try{for(let i=0;;i++){const f=await latest(token),next=ops.slice(0,n).reduce(apply,f.list);
+   if(f.sha&&toFile(next)===toFile(f.list)){rules=next;break}
+   try{await push(token,next,f.sha,'ルールを更新（'+n+'件の操作）');rules=clean(JSON.parse(toFile(next)));break}catch(e){if(i<3&&(e.status===409||e.status===422)){await new Promise(r=>setTimeout(r,400*(i+1)));continue}throw e}}
+  ops=ops.slice(n);keep();rules=ops.reduce(apply,rules);draw();state(ops.length?'保存しています…':'保存しました。ほかの人の画面には数分で出ます。');
+ }catch(e){state('まだ保存できていません。'+why(e),true);busy=false;return}
+ busy=false;if(ops.length)timer=setTimeout(flush,1500)}
+// 続けて押した分は、少し待ってまとめて保存する
+function change(x,p,m){const y={...x,...p};ops.push(y);keep();rules=apply(rules,y);draw();state('保存しています…');clearTimeout(timer);timer=setTimeout(flush,2500);
+ toast(m,x.fresh?null:()=>change(x,{},'元に戻しました'))}
+function open(id,d){eid=id;const x=items().find(i=>i.id===id)||{text:'',room:'room',who:'all',hard:false,by:store.get(K+'by')||''},v=d||x;
  $('dt').textContent=id?'ルールを書きなおす':'ルールを追加する';$('ftext').value=v.text;$('froom').value=v.room;$('fwho').value=v.who||'all';$('fby').value=v.by||'';$('fhard').checked=v.hard;$('err').hidden=true;$('dlg').showModal()}
 const refocus=q=>document.querySelector(q)?.focus({preventScroll:true});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=k=>items().find(x=>x.id===b.dataset[k]);
@@ -168,33 +206,37 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.h&&x){change(x,{hard:!x.hard},x.hard?'練習中を終わりにしました':'練習中にしました');refocus('[data-h]')}
  else if(b.dataset.d&&x){sel=null;change(x,{del:true},'ルールを消しました')}
  else if(b.dataset.e)open(b.dataset.e);
- else if(b.dataset.y)change(f('y'),{sug:false},'ルールに入れました');
- else if(b.dataset.n)change(f('n'),{del:true},'案を消しました')});
+});
 $('add').onclick=()=>open(null);
 $('cancel').onclick=()=>$('dlg').close();
 $('undo').onclick=()=>{$('toast').hidden=true;undo&&undo()};
-$('frm').onsubmit=async e=>{e.preventDefault();const text=$('ftext').value.trim();
+$('frm').onsubmit=e=>{e.preventDefault();const text=$('ftext').value.trim();
  const er=m=>{$('err').textContent=m;$('err').hidden=false};
  if(!text)return er('ルールの文が空です。文を書いてください。');
  if(!eid&&!$('fby').value)return er('作った人が選ばれていません。ママかパパを選んでください。');
- $('save').disabled=true;$('save').textContent='保存中…';
- const x=items().find(i=>i.id===eid)||{id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now()};
- const ok=await put({...x,text,room:$('froom').value,who:$('fwho').value,by:$('fby').value,hard:$('fhard').checked});
- $('save').disabled=false;$('save').textContent='保存する';
- if(ok){$('dlg').close();toast('保存しました');document.querySelector('[data-o="'+CSS.escape(x.id)+'"]')?.scrollIntoView({block:'center'})}else er(FAIL)};
-over={...SNAP};draw();
-const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({sel,eid,d:$('dlg').open?{text:$('ftext').value,room:$('froom').value,who:$('fwho').value,by:$('fby').value,hard:$('fhard').checked}:null}));
-const boot=s=>{if(s){sel=s.sel||null;draw();if(s.d)open(s.eid,s.d)}};
-hot?.ready?hot.ready(boot):boot(hot?.data);
-const look=()=>{$('note').textContent='見るだけの表示です（12月28日のルール）。';$('bar').hidden=true};
-(async()=>{let t=setTimeout(look,10000);
- const none=()=>{clearTimeout(t);look()};
- try{const d=window.claude?.use?await window.claude.use('db'):null;if(!d)return none();
-  d.collection('rules').onSnapshot(s=>{clearTimeout(t);const o={};s.docs.forEach(x=>o[x.id]=x.data());over=o;
-   if(s.metadata?.fromCache&&!db)return draw();
-   db=d;$('note').textContent='';$('bar').hidden=false;$('add').disabled=false;draw()},
-   ()=>{clearTimeout(t);$('note').textContent='最新の変更を読みこめませんでした。12月28日のルールを表示しています。'})
- }catch(e){none()}})();
+ const old=items().find(i=>i.id===eid),x=old||{id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:1e14+Date.now(),fresh:true};
+ $('dlg').close();change(x,{text,room:$('froom').value,who:$('fwho').value,by:$('fby').value,hard:$('fhard').checked},old?'書きなおしました':'追加しました');
+ document.querySelector('[data-o="'+CSS.escape(x.id)+'"]')?.scrollIntoView({block:'center'})};
+$('retry').onclick=()=>flush();
+const kshow=()=>{$('khave').hidden=!token;$('kin').hidden=!!token;$('kin').style.display=token?'none':'grid';$('kdel').hidden=!token;$('kerr').hidden=true};
+$('keybtn').onclick=()=>{kshow();$('ktok').value='';$('kby').value=store.get(K+'by')||'';$('key').showModal()};
+$('kcancel').onclick=()=>$('key').close();
+$('kdel').onclick=()=>{store.set(K+'key',null);token='';edit=false;sel=null;$('key').close();draw();toast('鍵を消しました')};
+$('kfrm').onsubmit=async e=>{e.preventDefault();const er=m=>{$('kerr').textContent=m;$('kerr').hidden=false};store.set(K+'by',$('kby').value||null);
+ if(token){$('key').close();return toast('保存しました')}
+ const key=$('ktok').value.trim();if(!key)return er('鍵が空です。GitHubで作った鍵を貼ってください。');
+ if(!/^(github_pat_|ghp_)[A-Za-z0-9_]+$/.test(key))return er('鍵の形が違います。github_pat_ で始まる文字を、全部貼ってください。');
+ $('ksave').disabled=true;$('ksave').textContent='確認中…';
+ try{const f=await latest(key);if(!f.sha)await push(key,f.list,null,'ルールのファイルを作る');
+  token=key;$('ktok').value='';const kept=store.set(K+'key',key);rules=ops.reduce(apply,f.list);edit=true;$('key').close();draw();$('note').textContent='';toast(kept?'編集できるようになりました':'編集できますが、鍵を保存できませんでした。次に開くとき、また入れてください');flush()}
+ catch(x){er(why(x))}
+ $('ksave').disabled=false;$('ksave').textContent='保存する'};
+async function load(){let msg='';
+ if(token)try{const f=await latest(token);rules=ops.reduce(apply,f.list);edit=true;$('note').textContent='';draw();flush();return}catch(e){edit=false;msg=why(e)}
+ try{const res=await fetch('rules.json?t='+Date.now(),{cache:'no-store'});if(res.status===404)rules=clean(FIRST);else if(!res.ok)throw new Error('load');else rules=clean(await res.json())}
+ catch(e){if(!rules.length)rules=clean(FIRST);msg=msg||'最新のルールを読みこめませんでした。通信を確認して、開きなおしてください。'}
+ $('note').textContent=msg;draw()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ops.length)flush()}else if(!busy&&!ops.length&&!document.querySelector('dialog[open]'))load()});
+rules=clean(FIRST);draw();load();
 }
 </script></body></html>

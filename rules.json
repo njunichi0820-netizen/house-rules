@@ -26,6 +26,5 @@
   {"id":"s1","room":"door","text":"家（いえ）に帰（かえ）ったら、すぐ手（て）を洗（あら）う","who":"all","by":"","hard":false},
   {"id":"p1","room":"promise","text":"ルールをやぶったら、「ごめんなさい」とあやまる","who":"all","by":"","hard":false},
   {"id":"s5","room":"promise","text":"注意（ちゅうい）するときは、やさしい言葉（ことば）で言（い）う","who":"adult","by":"","hard":false},
-  {"id":"s6","room":"promise","text":"ルールを守（まも）ってくれたら、「ありがとう」と言（い）う","who":"adult","by":"","hard":false},
-  {"id":"nmy74uk58jnjb","room":"promise","text":"ルールにないものや練習中のもので、出来なくても怒らない","who":"adult","by":"","hard":false}
+  {"id":"s6","room":"promise","text":"ルールを守（まも）ってくれたら、「ありがとう」と言（い）う","who":"adult","by":"","hard":false}
 ]

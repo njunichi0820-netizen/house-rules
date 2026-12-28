@@ -26,7 +26,7 @@
   {"id":"g4","room":"trash","text":"たんは、ティッシュに出（だ）して捨（す）てる","who":"all","by":"","hard":false},
   {"id":"g5","room":"trash","text":"ごみ袋（ぶくろ）を捨（す）てたら、新（あたら）しい袋（ふくろ）をつける","who":"adult","by":"papa","hard":false},
   {"id":"d1","room":"door","text":"玄関（げんかん）のドアを閉（し）める","who":"all","by":"","hard":false},
-  {"id":"d2","room":"door","text":"くつは、きれいにそろえてもどす","who":"all","by":"","hard":true,"pr":["papa","mama","kid1","kid2"]},
+  {"id":"d2","room":"door","text":"くつは、きれいにそろえてもどす","who":"all","by":"","hard":true,"pr":["papa"]},
   {"id":"s1","room":"door","text":"家（いえ）に帰（かえ）ったら、すぐ手（て）を洗（あら）う","who":"all","by":"","hard":false},
   {"id":"p1","room":"promise","text":"ルールをやぶったら、「ごめんなさい」とあやまる","who":"all","by":"","hard":false},
   {"id":"s5","room":"promise","text":"注意（ちゅうい）するときは、やさしい言葉（ことば）で言（い）う","who":"adult","by":"","hard":false},

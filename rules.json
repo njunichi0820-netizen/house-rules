@@ -1,5 +1,5 @@
 [
-  {"id":"v1","room":"vital","text":"暴力（ぼうりょく）をしない","who":"all","by":"","hard":false},
+  {"id":"v1","room":"vital","text":"暴力（ぼうりょく）をしない","who":"all","by":"","hard":true,"pr":["kid1"]},
   {"id":"v2","room":"vital","text":"外（そと）で、まわりの人（ひと）に迷惑（めいわく）をかけない","who":"all","by":"","hard":false},
   {"id":"v3","room":"vital","text":"人（ひと）にたのむときは「お願（ねが）いします」、してもらったら「ありがとう」と言（い）う","who":"all","by":"","hard":false},
   {"id":"v4","room":"vital","text":"遊（あそ）びに行（い）くときは、行（い）く所（ところ）と帰（かえ）る時間（じかん）を言（い）う","who":"all","by":"","hard":false},

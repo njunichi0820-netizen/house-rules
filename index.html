@@ -66,7 +66,7 @@ li{border-bottom:1px solid var(--border);padding:0}
 #bar #add{display:block;width:100%;max-width:608px;margin:auto}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(112px + env(safe-area-inset-bottom));max-width:608px;margin:auto;background:var(--text);color:var(--bg);border-radius:12px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 #toast button{background:none;border-color:currentColor;flex:none}
-dialog{border:0;border-radius:12px;background:var(--surface);color:var(--text);width:min(92vw,480px);padding:24px 16px}
+dialog{max-height:88vh;overflow:auto;border:0;border-radius:12px;background:var(--surface);color:var(--text);width:min(92vw,480px);padding:24px 16px}
 dialog::backdrop{background:#0008}
 form{display:grid;gap:16px}label{display:grid;gap:4px}
 textarea,select{width:100%;border:1px solid var(--border-input);border-radius:12px;background:var(--surface);padding:12px;min-height:48px}
@@ -94,6 +94,8 @@ label.ck{display:flex;gap:12px;align-items:center;min-height:48px}.ck input{widt
 <label for="kby" style="display:grid">このスマホを使う人<select id="kby"><option value="">決めない</option><option value="mama">ママ</option><option value="papa">パパ</option></select><small>ルールを追加するとき、「作った人」に最初から入ります。</small></label>
 <p id="kerr" role="alert" style="color:var(--error)" hidden></p>
 <div class="r"><button type="button" id="kcancel">閉じる</button><button class="p" id="ksave">保存する</button></div>
+<div id="up" style="display:grid;gap:12px;border-top:1px solid var(--border);padding-top:16px" hidden><label for="upfile">ページを新しくする<input type="file" id="upfile" accept=".html,text/html"><small>もらった index.html を選びます。ルールの中身は変わりません。</small></label>
+<p id="upmsg" role="status" hidden></p><button type="button" id="upgo" disabled>このファイルに入れかえる</button></div>
 <button type="button" id="kdel" class="d" hidden>このスマホから鍵を消す</button>
 </form></dialog>
 <script>
@@ -172,13 +174,13 @@ function draw(){
 }
 const toast=(m,u)=>{$('tmsg').textContent=m;undo=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)};
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}}};
-const API='https://api.github.com/repos/njunichi0820-netizen/house-rules/contents/rules.json',K='house-rules-';
+const API='https://api.github.com/repos/njunichi0820-netizen/house-rules/contents/',K='house-rules-';
 let token=store.get(K+'key')||'',ops=[],busy=false,timer=0;
 try{ops=JSON.parse(store.get(K+'pending')||'[]');if(!Array.isArray(ops))ops=[]}catch(e){ops=[]}
 const keep=()=>store.set(K+'pending',ops.length?JSON.stringify(ops):null);
 const b64=t=>{let o='';for(const c of new TextEncoder().encode(t))o+=String.fromCharCode(c);return btoa(o)};
 const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-async function gh(key,body){const res=await fetch(API+(body?'':'?ref=main'),{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+async function gh(key,body,path='rules.json'){const res=await fetch(API+path+(body?'':'?ref=main'),{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
  if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;throw e}return res.json()}
 const push=(key,list,sha,msg)=>gh(key,{message:msg,content:b64(toFile(list)),branch:'main',...(sha?{sha}:{})});
 async function latest(key){try{const f=await gh(key);return{list:clean(JSON.parse(unb64(f.content))),sha:f.sha}}catch(e){if(e.status===404)return{list:clean(FIRST),sha:null};throw e}}
@@ -218,7 +220,19 @@ $('frm').onsubmit=e=>{e.preventDefault();const text=$('ftext').value.trim();
  $('dlg').close();change(x,{text,room:$('froom').value,who:$('fwho').value,by:$('fby').value,hard:$('fhard').checked},old?'書きなおしました':'追加しました');
  document.querySelector('[data-o="'+CSS.escape(x.id)+'"]')?.scrollIntoView({block:'center'})};
 $('retry').onclick=()=>flush();
-const kshow=()=>{$('khave').hidden=!token;$('kin').hidden=!!token;$('kin').style.display=token?'none':'grid';$('kdel').hidden=!token;$('kerr').hidden=true};
+// index.html の入れかえ。別のファイルや、この機能のない版を置いて直せなくなるのを防ぐ
+let page=null;
+const upsay=(t,bad)=>{$('upmsg').textContent=t;$('upmsg').hidden=!t;$('upmsg').style.color=bad?'var(--error)':''};
+const badPage=t=>!/^\uFEFF?\s*<!doctype html>/i.test(t)||!/<\/html>\s*$/i.test(t)?'ページのファイルではないか、途中で切れています。':!t.includes('<title>わが家のルール</title>')?'「わが家のルール」のファイルではありません。':!t.includes('id="upfile"')?'入れかえの機能がない古い版です。置くと、次からここで入れかえられなくなります。':/github_pat_[A-Za-z0-9]{10}/.test(t)?'ファイルの中に鍵が入っています。公開すると危ないので置けません。':t.length>9e5?'ファイルが大きすぎます。':'';
+$('upfile').onchange=async()=>{page=null;$('upgo').disabled=true;const f=$('upfile').files[0];if(!f)return upsay('');
+ try{const t=await f.text(),b=badPage(t);if(b)return upsay(b,true);page=t;$('upgo').disabled=false;upsay('入れかえられます。下のボタンを押してください。')}catch(e){upsay('ファイルを読めませんでした。もう一度選んでください。',true)}};
+$('upgo').onclick=async()=>{if(!page||!token)return;const t=page;$('upgo').disabled=true;$('upgo').textContent='入れかえています…';
+ try{const old=await gh(token,null,'index.html');if(old.content&&unb64(old.content)===t)upsay('今と同じファイルです。入れかえは要りません。');
+  else{await gh(token,{message:'ページを更新',content:b64(t),branch:'main',sha:old.sha},'index.html');upsay('入れかえました。数分〜10分ほどで新しくなります。アプリを閉じて開きなおしてください。')}
+  page=null;$('upfile').value=''}
+ catch(e){upsay('入れかえられませんでした。'+why(e),true);$('upgo').disabled=false}
+ $('upgo').textContent='このファイルに入れかえる'};
+const kshow=()=>{$('khave').hidden=!token;$('kin').hidden=!!token;$('kin').style.display=token?'none':'grid';$('kdel').hidden=!token;$('kerr').hidden=true;$('up').hidden=!token;$('upfile').value='';$('upgo').disabled=true;$('upmsg').hidden=true;page=null};
 $('keybtn').onclick=()=>{kshow();$('ktok').value='';$('kby').value=store.get(K+'by')||'';$('key').showModal()};
 $('kcancel').onclick=()=>$('key').close();
 $('kdel').onclick=()=>{store.set(K+'key',null);token='';edit=false;sel=null;$('key').close();draw();toast('鍵を消しました')};

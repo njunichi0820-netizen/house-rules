@@ -5,6 +5,7 @@
   {"id":"v4","room":"vital","text":"遊（あそ）びに行（い）くときは、行（い）く所（ところ）と帰（かえ）る時間（じかん）を言（い）う","who":"child","by":"","hard":false},
   {"id":"nmy7xhmyflzmv","room":"vital","text":"ツバを吐かない","who":"child","by":"papa","hard":true,"pr":["kid1"]},
   {"id":"a1","room":"morning","text":"朝（あさ）起（お）きたら、歯（は）をみがく","who":"all","by":"","hard":false},
+  {"id":"e1","room":"food","text":"オイコスヨーグルトは、1週間（いっしゅうかん）に2個（にこ）まで","who":"all","by":"","hard":false},
   {"id":"t1","room":"toilet","text":"トイレの後（あと）は、便座（べんざ）のうらと便器（べんき）のよごれをとる","who":"adult","by":"","hard":true,"pr":["papa"]},
   {"id":"s2","room":"toilet","text":"トイレットペーパーがなくなったら、新（あたら）しいのをつける","who":"all","by":"","hard":false},
   {"id":"b1","room":"bath","text":"最後（さいご）の人（ひと）は、お風呂場（ふろば）と浴槽（よくそう）の髪（かみ）の毛（け）などを流（なが）す","who":"adult","by":"","hard":false},
@@ -31,5 +32,6 @@
   {"id":"s1","room":"door","text":"家（いえ）に帰（かえ）ったら、すぐ手（て）を洗（あら）う","who":"all","by":"","hard":false},
   {"id":"p1","room":"promise","text":"ルールをやぶったら、「ごめんなさい」とあやまる","who":"all","by":"","hard":false},
   {"id":"s5","room":"promise","text":"注意（ちゅうい）するときは、やさしい言葉（ことば）で言（い）う","who":"adult","by":"","hard":true,"pr":["papa","mama"]},
-  {"id":"s6","room":"promise","text":"ルールを守（まも）ってくれたら、「ありがとう」と言（い）う","who":"adult","by":"","hard":true,"pr":["papa","mama"]}
+  {"id":"s6","room":"promise","text":"ルールを守（まも）ってくれたら、「ありがとう」と言（い）う","who":"adult","by":"","hard":true,"pr":["papa","mama"]},
+  {"id":"e2","room":"promise","text":"まわりの人（ひと）のことを考（かんが）えて、遠慮（えんりょ）や配慮（はいりょ）をする","who":"all","by":"","hard":false}
 ]

@@ -20,7 +20,7 @@
   {"id":"r2","room":"room","text":"とびらを開（あ）けたら、閉（し）める","who":"all","by":"mama","hard":false},
   {"id":"r3","room":"room","text":"使（つか）ったものは、元（もと）の場所（ばしょ）にもどす","who":"all","by":"mama","hard":false},
   {"id":"r4","room":"room","text":"開（あ）けたキャップは、閉（し）める","who":"all","by":"mama","hard":false},
-  {"id":"r5","room":"room","text":"こぼしたら、すぐふく","who":"all","by":"","hard":false},
+  {"id":"r5","room":"room","text":"こぼしたら、すぐふく","who":"all","by":"mama","hard":false},
   {"id":"r6","room":"room","text":"クリームが落（お）ちたら、すぐふく","who":"all","by":"","hard":false},
   {"id":"g1","room":"trash","text":"ごみや物（もの）を落（お）としたら、すぐ拾（ひろ）う","who":"all","by":"","hard":false},
   {"id":"g2","room":"trash","text":"鼻（はな）をかんだティッシュは、すぐ捨（す）てる","who":"all","by":"","hard":false},

@@ -33,5 +33,5 @@
   {"id":"p1","room":"promise","text":"ルールをやぶったら、「ごめんなさい」とあやまる","who":"all","by":"mama","hard":false},
   {"id":"s5","room":"promise","text":"注意（ちゅうい）するときは、やさしい言葉（ことば）で言（い）う","who":"adult","by":"papa","hard":true,"pr":["papa","mama"]},
   {"id":"s6","room":"promise","text":"ルールを守（まも）ってくれたら、「ありがとう」と言（い）う","who":"adult","by":"papa","hard":true,"pr":["papa","mama"]},
-  {"id":"e2","room":"promise","text":"まわりの人（ひと）のことを考（かんが）えて、遠慮（えんりょ）や配慮（はいりょ）をする","who":"all","by":"","hard":false}
+  {"id":"e2","room":"promise","text":"まわりの人（ひと）のことを考（かんが）えて、遠慮（えんりょ）や配慮（はいりょ）をする","who":"all","by":"mama","hard":false}
 ]

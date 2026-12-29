@@ -3,7 +3,7 @@
   {"id":"v2","room":"vital","text":"外（そと）で、まわりの人（ひと）に迷惑（めいわく）をかけない","who":"all","by":"all","hard":true,"pr":["kid1"]},
   {"id":"v3","room":"vital","text":"人（ひと）にたのむときは「お願（ねが）いします」、してもらったら「ありがとう」と言（い）う","who":"all","by":"all","hard":false},
   {"id":"v4","room":"vital","text":"遊（あそ）びに行（い）くときは、行（い）く所（ところ）と帰（かえ）る時間（じかん）を言（い）う","who":"child","by":"all","hard":false},
-  {"id":"nmy7xhmyflzmv","room":"vital","text":"ツバを吐かない","who":"child","by":"papa","hard":true,"pr":["kid1"]},
+  {"id":"nmy7xhmyflzmv","room":"vital","text":"ツバをはかない","who":"child","by":"papa","hard":true,"pr":["kid1"]},
   {"id":"a1","room":"morning","text":"朝（あさ）起（お）きたら、歯（は）をみがく","who":"all","by":"mama","hard":false},
   {"id":"e1","room":"food","text":"オイコスヨーグルトは、1週間（いっしゅうかん）に2個（にこ）まで","who":"all","by":"mama","hard":true,"pr":["papa"]},
   {"id":"t1","room":"toilet","text":"トイレの後（あと）は、便座（べんざ）のうらと便器（べんき）のよごれをとる","who":"adult","by":"mama","hard":true,"pr":["papa"]},
